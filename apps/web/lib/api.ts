@@ -1,10 +1,12 @@
-import type { Meta, RunInfo, Snapshot } from "./types";
+import type { Meta, RunInfo, Snapshot } from "./types.ts";
 
 export class ApiError extends Error {
-  constructor(message: string, readonly status: number, readonly recorded = false) { super(message); }
+  readonly status: number;
+  readonly recorded: boolean;
+  constructor(message: string, status: number, recorded = false) { super(message); this.status = status; this.recorded = recorded; }
 }
 
-export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function call<T>(path: string, init: { method?: string; body?: unknown } = {}, again = false): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -14,6 +16,13 @@ export async function call<T>(path: string, init: { method?: string; body?: unkn
     });
   } catch {
     throw new ApiError("The server could not be reached. Check your connection and try again.", 0, true);
+  }
+  // The firewall in front of the public site wants to see a person first. Pass
+  // the check once, which sets a cookie, and ask again.
+  if (response.headers.get("cf-mitigated") === "challenge" && !again) {
+    const { personToken } = await import("./person.ts");
+    await personToken((await getMeta()).turnstile_site_key ?? "");
+    return call<T>(path, init, true);
   }
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
@@ -32,6 +41,6 @@ export const getRecording = (bot: string) => call<Snapshot>(`/recorded/${encodeU
 export async function startDemo(bot: string, onAsk: () => void = () => undefined): Promise<RunInfo> {
   const info = await getMeta();
   if (info.edition === "local") return call<RunInfo>("/api/demo-runs", { body: { bot } });
-  const { personToken } = await import("./person");
+  const { personToken } = await import("./person.ts");
   return call<RunInfo>("/api/demo-runs", { body: { bot, token: await personToken(info.turnstile_site_key ?? "", onAsk) } });
 }

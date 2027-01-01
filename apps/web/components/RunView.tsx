@@ -21,6 +21,7 @@ export function RunView() {
         </div>
         {show && !isOver(show) && show.run.mode === "ai" && <button type="button" className="secondary" onClick={() => call(`/api/runs/${show.run.id}/cancel`, { method: "POST" }).catch(explain)}>Stop this test</button>}
       </div>
+      {!show && !problem && <div id="person-check" />}
       {problem && <p className="problem" role="alert">{problem}</p>}
       {show && <div className="panel"><Results show={show} live /></div>}
     </div>
