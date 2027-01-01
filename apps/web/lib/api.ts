@@ -29,9 +29,9 @@ export const getMeta = () => (meta ??= call<Meta>("/meta.json").catch((error) =>
 export const getRun = (id: string) => call<Snapshot>(`/api/runs/${encodeURIComponent(id)}`);
 export const getRecording = (bot: string) => call<Snapshot>(`/recorded/${encodeURIComponent(bot)}.json`);
 
-export async function startDemo(bot: string): Promise<RunInfo> {
+export async function startDemo(bot: string, onAsk: () => void = () => undefined): Promise<RunInfo> {
   const info = await getMeta();
   if (info.edition === "local") return call<RunInfo>("/api/demo-runs", { body: { bot } });
   const { personToken } = await import("./person");
-  return call<RunInfo>("/api/demo-runs", { body: { bot, token: await personToken(info.turnstile_site_key ?? "") } });
+  return call<RunInfo>("/api/demo-runs", { body: { bot, token: await personToken(info.turnstile_site_key ?? "", onAsk) } });
 }

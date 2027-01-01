@@ -19,15 +19,22 @@ function load(): Promise<Turnstile> {
   });
 }
 
-export async function personToken(siteKey: string): Promise<string> {
+// `onAsk` is called when the visitor has to tick a box. Most never see one.
+export async function personToken(siteKey: string, onAsk: () => void): Promise<string> {
   const turnstile = await load();
   const box = document.getElementById("person-check");
   if (!box) throw failed();
   return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => finish(() => reject(failed())), 90_000);
+    let timer = setTimeout(() => finish(() => reject(failed())), 60_000);
+    const wait = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(() => reject(new ApiError("The box was not ticked in time. Here is a recorded run. Press the button to try a live one again.", 0, true))), 5 * 60_000);
+      onAsk();
+    };
     const finish = (then: () => void) => { clearTimeout(timer); turnstile.remove(id); then(); };
     const id = turnstile.render(box, {
-      sitekey: siteKey, action: "start-run", appearance: "interaction-only",
+      sitekey: siteKey, action: "start-run", appearance: "interaction-only", theme: "light",
+      "before-interactive-callback": wait,
       callback: (token: string) => finish(() => resolve(token)),
       "error-callback": () => { finish(() => reject(failed())); return true; },
     });

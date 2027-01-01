@@ -11,6 +11,7 @@ import { Results } from "./Results";
 export function Demo({ bots, example }: { bots: Bot[]; example: Snapshot }) {
   const [bot, setBot] = useState(bots[0]!);
   const [busy, setBusy] = useState(false);
+  const [asked, setAsked] = useState(false); // the visitor has a box to tick
   const wanted = useRef(bot.id);
   const { show, source, problem, follow, replay, display, explain } = useShow(example);
 
@@ -26,12 +27,12 @@ export function Demo({ bots, example }: { bots: Bot[]; example: Snapshot }) {
   const start = async () => {
     setBusy(true); wanted.current = "";
     try {
-      await follow((await startDemo(bot.id)).id);
+      await follow((await startDemo(bot.id, () => setAsked(true))).id);
     } catch (error) {
       explain(error);
       if (!(error instanceof ApiError) || error.recorded) await replay(bot.id).catch(explain);
     } finally {
-      setBusy(false);
+      setBusy(false); setAsked(false);
     }
   };
 
@@ -45,9 +46,10 @@ export function Demo({ bots, example }: { bots: Bot[]; example: Snapshot }) {
           {bots.map((b) => <label key={b.id}><input type="radio" name="bot" checked={b.id === bot.id} onChange={() => void choose(b)} /><span>{b.name}<small>{b.description}</small></span></label>)}
         </fieldset>
         <div className="run">
-          <button type="button" className="primary" onClick={start} disabled={busy || playing}>{busy ? "Starting the test" : playing ? "Test is running" : source === "example" ? "Run this test live" : "Run it again"}</button>
+          <button type="button" className="primary" onClick={start} disabled={busy || playing}>{asked ? "Waiting for you" : busy ? "Starting the test" : playing ? "Test is running" : source === "example" ? "Run this test live" : "Run it again"}</button>
           <p className="quiet">Free, with no sign-up or API key.</p>
         </div>
+        {asked && <p role="status" className="ask">Tick the box to show that you are a person. Then the test starts.</p>}
         <div id="person-check" />
       </div>
       {problem && <p className="problem" role="alert">{problem}</p>}
