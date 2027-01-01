@@ -7,6 +7,7 @@ COPY apps/web/package.json apps/web/pnpm-lock.yaml apps/web/
 RUN cd apps/web && pnpm install --frozen-lockfile
 COPY apps/web apps/web
 COPY docs docs
+COPY blog blog
 COPY benchmarks/results.json benchmarks/results.json
 RUN cd apps/web && pnpm build
 

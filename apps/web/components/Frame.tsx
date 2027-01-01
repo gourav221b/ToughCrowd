@@ -14,7 +14,7 @@ export function Frame({ children }: { children: ReactNode }) {
         <nav aria-label="Main"><Link href="/how-it-works/">How it works</Link><Link href="/agents/">Test your agent</Link><Link href="/docs/">Docs</Link><a href={REPO}>GitHub</a></nav>
       </div></header>
       <main id="main">{children}</main>
-      <footer className="end"><div><p>Open source under Apache-2.0. Built by <a href="https://github.com/gourav221b">Gourav</a>.</p><p><Link href="/docs/security/">How keys and data are handled</Link></p></div></footer>
+      <footer className="end"><div><p>Open source under Apache-2.0. Built by <a href="https://github.com/gourav221b">Gourav</a>.</p><p><Link href="/blog/difficult-customers-for-ai-agents/">The story behind it</Link></p><p><Link href="/docs/security/">How keys and data are handled</Link></p></div></footer>
     </>
   );
 }
