@@ -10,7 +10,7 @@ COPY docs docs
 COPY benchmarks/results.json benchmarks/results.json
 RUN cd apps/web && pnpm build
 
-FROM python:3.13-slim AS python
+FROM python:3.15-slim AS python
 COPY --from=ghcr.io/astral-sh/uv:0.11 /uv /usr/local/bin/uv
 WORKDIR /app
 ENV UV_PYTHON_DOWNLOADS=never UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
@@ -19,7 +19,7 @@ RUN uv sync --frozen --no-dev --extra local --no-install-project
 COPY apps/backend/src src
 RUN uv sync --frozen --no-dev --extra local --no-editable
 
-FROM python:3.13-slim
+FROM python:3.15-slim
 RUN useradd --uid 10001 --no-create-home toughcrowd
 COPY --from=python /app/.venv /app/.venv
 COPY --from=web /src/apps/web/out /app/web
