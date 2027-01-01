@@ -26,7 +26,7 @@ await new Promise((resolve) => {
 });
 const { run, conversations } = await (await fetch(`${base}/api/runs/${id}`)).json();
 const failed = conversations.filter((c) => c.status === "failed").length;
-if (run.status !== "completed" || failed !== 6) fail(`expected 6 let-down customers, got ${failed}`);
+if (run.status !== "completed" || failed !== 6) fail(`expected 6 failed conversations, got ${failed}`);
 if ((await fetch(`${base}/api/runs/${"a".repeat(40)}`)).status !== 404) fail("an invented run id was accepted");
 console.log(`OK: ${last} events in ${((Date.now() - begun) / 1000).toFixed(1)} s, ${failed} of ${conversations.length} conversations failed`);
 process.exit(0);

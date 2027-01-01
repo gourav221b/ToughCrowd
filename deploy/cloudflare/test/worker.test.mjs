@@ -45,8 +45,17 @@ class Request:
         self.js_object = self
     async def text(self): return self._body
 
+class Cursor:
+    def __init__(self, cursor): self._cursor = cursor
+    def toArray(self): return [dict(json.loads(js.JSON.stringify(row))) for row in self._cursor.toArray()]
+    @property
+    def rowsWritten(self): return self._cursor.rowsWritten
+class Sql:
+    """Like Cloudflare's own wrapper: rows arrive as Python lists, not as JavaScript ones."""
+    def __init__(self): self._sql = js.newSql()
+    def exec(self, *args): return Cursor(self._sql.exec(*args))
 class Storage:
-    def __init__(self): self.sql, self.alarm_at, self.deleted = js.newSql(), None, False
+    def __init__(self): self.sql, self.alarm_at, self.deleted = Sql(), None, False
     async def setAlarm(self, at): self.alarm_at = at
     async def deleteAll(self): self.deleted = True
 class Ctx:

@@ -1,0 +1,19 @@
+# Keys that look like secrets and are not.
+[extend]
+useDefault = true
+
+[[rules]]
+id = "generic-api-key"
+
+  # Message keys in the recorded steps: ids of sample conversations.
+  [[rules.allowlists]]
+  condition = "AND"
+  paths = ['^apps/web/public/recorded/steps-(ai|scripted)\.json$']
+  regexTarget = "match"
+  regexes = ['"key": "[A-Za-z0-9_-]{16}"']
+
+  # A made-up key that a test plants, to check that it never leaks.
+  [[rules.allowlists]]
+  condition = "AND"
+  paths = ['^apps/backend/tests/']
+  regexes = ['^gsk_planted_\d+$']

@@ -10,8 +10,12 @@ from ..sql.schema import statements
 
 
 class ObjectSql:
-    """`ctx.storage.sql` is a JavaScript API. Rows come back as JSON text, which
-    is the one format where a missing value cannot turn into something odd."""
+    """`ctx.storage.sql` is a JavaScript API.
+
+    Cloudflare's Python kit wraps it and returns plain Python rows. Without that
+    wrapper the rows are JavaScript objects, and we take them as JSON text, where
+    a missing value cannot turn into something odd.
+    """
 
     def __init__(self, sql: Any) -> None:
         import js
@@ -23,7 +27,8 @@ class ObjectSql:
 
     def _exec(self, sql: str, args: tuple[Any, ...]) -> tuple[list[dict[str, Any]], int]:
         cursor = self._sql.exec(sql, *(self._null if a is None else str(a) if isinstance(a, str) else a for a in args))
-        rows = json.loads(self._stringify(cursor.toArray()))
+        found = cursor.toArray()
+        rows = [dict(row) for row in found] if isinstance(found, list) else json.loads(self._stringify(found))
         written = int(cursor.rowsWritten)
         self.rows_written += written
         return rows, written
