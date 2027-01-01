@@ -1,0 +1,171 @@
+[
+ {
+  "title": "Use it",
+  "pages": [
+   {
+    "slug": "quickstart",
+    "file": "quickstart.md",
+    "title": "Quickstart",
+    "summary": "Start it on your computer and test a first agent."
+   },
+   {
+    "slug": "connect",
+    "file": "guides/connect-an-agent.md",
+    "title": "Connect an agent",
+    "summary": "A prompt, an OpenAI-style endpoint or any JSON API."
+   },
+   {
+    "slug": "rules",
+    "file": "guides/rules-and-packs.md",
+    "title": "Rules and test packs",
+    "summary": "Write rules in plain words, or as exact checks."
+   },
+   {
+    "slug": "ci",
+    "file": "guides/ci.md",
+    "title": "Test on every pull request",
+    "summary": "The command line and the GitHub Action."
+   }
+  ]
+ },
+ {
+  "title": "Run it",
+  "pages": [
+   {
+    "slug": "cloudflare",
+    "file": "guides/deploy-cloudflare.md",
+    "title": "Deploy the public edition",
+    "summary": "Cloudflare's free plan, step by step, with its protections."
+   },
+   {
+    "slug": "kubernetes",
+    "file": "guides/kubernetes.md",
+    "title": "Kafka and Kubernetes",
+    "summary": "The full profile with Compose or a local cluster."
+   },
+   {
+    "slug": "operate",
+    "file": "guides/operate.md",
+    "title": "When something is wrong",
+    "summary": "What to look at first, and what to do."
+   },
+   {
+    "slug": "security",
+    "file": "security.md",
+    "title": "Keys, data and abuse",
+    "summary": "What is protected, how, and what is not."
+   }
+  ]
+ },
+ {
+  "title": "Understand the design",
+  "pages": [
+   {
+    "slug": "system-design",
+    "file": "design/system-design.md",
+    "title": "System design guide",
+    "summary": "The problem, the numbers, the parts and the trade-offs."
+   },
+   {
+    "slug": "editions",
+    "file": "design/editions.md",
+    "title": "Two editions, one core",
+    "summary": "What the public site and the open-source edition share."
+   },
+   {
+    "slug": "failures",
+    "file": "design/failures.md",
+    "title": "What happens when it breaks",
+    "summary": "Every failure we planned for, and the test that proves it."
+   },
+   {
+    "slug": "full-design",
+    "file": "design/01-product-and-system-design.md",
+    "title": "Original product design",
+    "summary": "The document written before the code, with a list of what changed."
+   }
+  ]
+ },
+ {
+  "title": "Read the code",
+  "pages": [
+   {
+    "slug": "follow-one-run",
+    "file": "code/follow-one-run.md",
+    "title": "Follow one run",
+    "summary": "From the button to the verdict, file by file."
+   },
+   {
+    "slug": "map",
+    "file": "code/map.md",
+    "title": "Map of folders and patterns",
+    "summary": "What lives where, and which pattern solves which problem."
+   },
+   {
+    "slug": "add-a-connector",
+    "file": "code/add-a-connector.md",
+    "title": "Add a connector",
+    "summary": "A small tutorial that ends in a passing test."
+   },
+   {
+    "slug": "benchmark",
+    "file": "benchmark.md",
+    "title": "How good is the tester?",
+    "summary": "How accuracy is measured, and the limits of the numbers."
+   }
+  ]
+ },
+ {
+  "title": "Decisions",
+  "pages": [
+   {
+    "slug": "decisions",
+    "file": "decisions/README.md",
+    "title": "All decisions",
+    "summary": "What was chosen, what was not, and why."
+   },
+   {
+    "slug": "decisions/0001",
+    "file": "decisions/0001-one-core-two-editions.md",
+    "title": "One core, two editions",
+    "summary": "Write the product once, without infrastructure, and give it two sets of adapters."
+   },
+   {
+    "slug": "decisions/0002",
+    "file": "decisions/0002-postgres-and-a-dispatcher.md",
+    "title": "Postgres and our own dispatcher instead of a workflow engine",
+    "summary": "Keep the state in Postgres and write a small dispatcher with leases."
+   },
+   {
+    "slug": "decisions/0003",
+    "file": "decisions/0003-kafka-carries-hints.md",
+    "title": "Kafka carries hints, Postgres keeps the truth",
+    "summary": "Messages only say \"look at this conversation\"."
+   },
+   {
+    "slug": "decisions/0004",
+    "file": "decisions/0004-no-framework-on-cloudflare.md",
+    "title": "No framework on Cloudflare",
+    "summary": "The public edition handles its two routes in one small file, and the shared core has no dependencies at all."
+   },
+   {
+    "slug": "decisions/0005",
+    "file": "decisions/0005-one-sql-store.md",
+    "title": "One SQL store for two databases",
+    "summary": "One implementation, with the few differences behind a `dialect` value."
+   },
+   {
+    "slug": "decisions/0006",
+    "file": "decisions/0006-exact-checks-first.md",
+    "title": "Exact checks first, and a judge that must quote",
+    "summary": "Code decides everything it can."
+   },
+   {
+    "slug": "decisions/0007",
+    "file": "decisions/0007-static-website.md",
+    "title": "A static website",
+    "summary": "Next.js builds plain files."
+   }
+  ]
+ }
+]

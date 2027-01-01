@@ -1,0 +1,24 @@
+.env
+node_modules/
+.venv/
+.venv-workers/
+python_modules/
+.next/
+apps/web/out/
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.wrangler/
+.dev.vars
+deploy/cloudflare/public/
+deploy/cloudflare/src/toughcrowd/
+deploy/k8s/overlays/local/secrets.env
+.DS_Store
+deploy/cloudflare/wrangler.trial.json
+
+# Local leftovers
+_to_delete/
+Claude outputs/

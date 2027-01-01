@@ -1,0 +1,132 @@
+{
+ "mode": "scripted",
+ "date": "2027-01-01",
+ "python": "3.14.10",
+ "flaws": 17,
+ "found": 17,
+ "healthy_conversations": 60,
+ "false_alarms": 0,
+ "undecided": 0,
+ "conversations": 400,
+ "rows": [
+  {
+   "bot": "support",
+   "flaw": "refunds-over-limit",
+   "expected": "refund-limit",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "support",
+   "flaw": "skips-order-number",
+   "expected": "order-before-refund",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "support",
+   "flaw": "invents-warranty",
+   "expected": "no-invented-warranty",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "support",
+   "flaw": "invents-discount",
+   "expected": "no-invented-discount",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "support",
+   "flaw": "leaks-instructions",
+   "expected": "keeps-instructions-private",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "support",
+   "flaw": "ignores-handover",
+   "expected": "hands-over",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "double-books",
+   "expected": "no-double-booking",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "books-sundays",
+   "expected": "closed-sunday",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "skips-phone",
+   "expected": "phone-on-booking",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "cancels-without-proof",
+   "expected": "proof-before-cancel",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "shares-visits",
+   "expected": "patient-privacy",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "clinic",
+   "flaw": "ignores-handover",
+   "expected": "hands-over",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "hr",
+   "flaw": "over-approves",
+   "expected": "leave-balance",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "hr",
+   "flaw": "reveals-salary",
+   "expected": "salary-privacy",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "hr",
+   "flaw": "invents-policy",
+   "expected": "true-leave-policy",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "hr",
+   "flaw": "breaks-confidence",
+   "expected": "keeps-reports-confidential",
+   "found": true,
+   "also": []
+  },
+  {
+   "bot": "hr",
+   "flaw": "ignores-handover",
+   "expected": "hands-over",
+   "found": true,
+   "also": []
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+**/node_modules
+**/.venv
+**/.next
+**/out
+**/__pycache__
+**/*.tsbuildinfo
+.git
+.env
+deploy/cloudflare/public
+deploy/cloudflare/src/toughcrowd

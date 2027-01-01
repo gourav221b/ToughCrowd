@@ -1,0 +1,7 @@
+{
+  "name": "toughcrowd-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/worker.test.mjs" },
+  "devDependencies": { "pyodide": "314.0.8" }
+}

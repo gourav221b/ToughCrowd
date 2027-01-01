@@ -1,0 +1,14 @@
+# Optional. Needs KEDA in the cluster: https://keda.sh
+# Adds simulation workers when messages wait in Kafka, and removes them again.
+# More than 6 would be idle: a topic with 6 partitions feeds at most 6 readers.
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata: { name: simulation, namespace: toughcrowd }
+spec:
+  scaleTargetRef: { name: simulation }
+  minReplicaCount: 1
+  maxReplicaCount: 6
+  cooldownPeriod: 120
+  triggers:
+    - type: kafka
+      metadata: { bootstrapServers: kafka.toughcrowd:9092, consumerGroup: simulation, topic: tc.turns, lagThreshold: "20" }

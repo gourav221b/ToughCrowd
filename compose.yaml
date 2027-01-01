@@ -1,0 +1,117 @@
+# docker compose up    lite: Redis as the message bus, one app process
+# make full            full: Kafka, tracing and one container for each process
+#
+# Only the app itself is reachable, and only from this computer.
+
+x-app: &app
+  build: .
+  image: toughcrowd:local
+  restart: unless-stopped
+  environment: &env
+    TOUGHCROWD_PROFILE: lite
+    DATABASE_URL: postgresql://toughcrowd:${POSTGRES_PASSWORD:?Run 'make secrets' first}@postgres:5432/toughcrowd
+    REDIS_URL: redis://redis:6379/0
+    MASTER_KEY: ${MASTER_KEY:?Run 'make secrets' first}
+    GROQ_API_KEY: ${GROQ_API_KEY:-}
+    OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    ALLOW_PRIVATE_TARGETS: ${ALLOW_PRIVATE_TARGETS:-true}
+    FEATURE_AI_MODE: ${FEATURE_AI_MODE:-true}
+    FEATURE_STEPS: ${FEATURE_STEPS:-true}
+    MODEL_REQUESTS_PER_MINUTE: ${MODEL_REQUESTS_PER_MINUTE:-}
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-full: &full
+  <<: *app
+  profiles: [full]
+  environment: &full-env
+    <<: *env
+    TOUGHCROWD_PROFILE: full
+    KAFKA_SERVERS: kafka:9092
+    TRACING: otlp
+    OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+    kafka: { condition: service_healthy }
+
+services:
+  app:
+    <<: *app
+    profiles: [lite]
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: toughcrowd
+      POSTGRES_DB: toughcrowd
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run 'make secrets' first}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U toughcrowd"], interval: 2s, timeout: 3s, retries: 30 }
+
+  redis:
+    image: redis:8-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "256mb", "--maxmemory-policy", "noeviction"]
+    volumes: [redis:/data]
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 2s, timeout: 3s, retries: 30 }
+
+  # ---- only in the full profile ----
+
+  kafka:
+    image: apache/kafka:4.1.0
+    profiles: [full]
+    restart: unless-stopped
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_HEAP_OPTS: -Xms256m -Xmx512m
+    volumes: [kafka:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  jaeger:
+    image: jaegertracing/jaeger:2.11.0
+    profiles: [full]
+    ports: ["127.0.0.1:16686:16686"]
+
+  migrate:
+    <<: *full
+    restart: "no"
+    command: [migrate]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api: { <<: *full, command: [api], ports: ["127.0.0.1:8000:8000"] }
+  dispatcher: { <<: *full, command: [dispatcher] }
+  relay: { <<: *full, command: [relay] }
+  simulation: { <<: *full, command: [simulation] }
+  evaluation: { <<: *full, command: [evaluation] }
+  projector: { <<: *full, command: [projector] }
+
+volumes:
+  postgres:
+  redis:
+  kafka:

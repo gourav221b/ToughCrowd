@@ -1,0 +1,11 @@
+name: Tough Crowd
+description: Test your AI agent with simulated customers on every pull request
+inputs:
+  config: { description: "Path to your toughcrowd.yaml", default: toughcrowd.yaml }
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+    - shell: bash
+      env: { CONFIG: "${{ inputs.config }}", HERE: "${{ github.action_path }}" }
+      run: uv run --frozen --no-dev --extra local --project "$HERE/apps/backend" toughcrowd run --config "$CONFIG"

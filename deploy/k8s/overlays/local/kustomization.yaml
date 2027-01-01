@@ -1,0 +1,8 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: toughcrowd
+resources: [../../base, data.yaml]
+images: [{ name: toughcrowd, newTag: local }]
+secretGenerator:
+  - name: secrets
+    envs: [secrets.env] # written by kind.sh, and ignored by Git

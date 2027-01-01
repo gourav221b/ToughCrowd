@@ -1,0 +1,38 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "toughcrowd",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"],
+
+  // Our own domain only. The firewall rules in docs/guides/deploy-cloudflare.md
+  // protect this hostname, and these two lines close the ways around them.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "toughcrowd.devgg.in", "custom_domain": true }],
+
+  // Pages are served without running any code. Only /api/ reaches the Worker.
+  "assets": {
+    "directory": "public",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+
+  "durable_objects": {
+    "bindings": [
+      { "name": "RUNS", "class_name": "RunObject" },
+      { "name": "QUOTA", "class_name": "QuotaObject" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RunObject", "QuotaObject"] }],
+
+  // Secrets are set with `wrangler secret put`: SIGNING_SECRET and TURNSTILE_SECRET.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "VISITOR_RUNS": "on",
+    "SITE_RUNS_PER_DAY": "60",
+    "VISITOR_RUNS_PER_DAY": "3",
+    "TURNSTILE_SITE_KEY": "REPLACE_WITH_YOUR_SITE_KEY"
+  },
+  "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 0.2 } }
+}

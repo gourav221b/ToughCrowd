@@ -1,0 +1,105 @@
+# Chooses who may go next. Two copies are safe: rows are locked and skipped.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: dispatcher }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: toughcrowd, part: dispatcher } }
+  template:
+    metadata: { labels: { app: toughcrowd, part: dispatcher } }
+    spec:
+      serviceAccountName: toughcrowd
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: dispatcher
+          image: toughcrowd
+          args: [dispatcher]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: secrets } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 112Mi }, limits: { memory: 320Mi } }
+---
+# Publishes saved events. One copy keeps the order of events simple.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: relay }
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector: { matchLabels: { app: toughcrowd, part: relay } }
+  template:
+    metadata: { labels: { app: toughcrowd, part: relay } }
+    spec:
+      serviceAccountName: toughcrowd
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: relay
+          image: toughcrowd
+          args: [relay]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: secrets } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 112Mi }, limits: { memory: 320Mi } }
+---
+# Takes turns. Scales with the number of waiting messages, see scaling.yaml.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: simulation }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: toughcrowd, part: simulation } }
+  template:
+    metadata: { labels: { app: toughcrowd, part: simulation } }
+    spec:
+      serviceAccountName: toughcrowd
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: simulation
+          image: toughcrowd
+          args: [simulation]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: secrets } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 112Mi }, limits: { memory: 320Mi } }
+---
+# Judges finished conversations.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: evaluation }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: toughcrowd, part: evaluation } }
+  template:
+    metadata: { labels: { app: toughcrowd, part: evaluation } }
+    spec:
+      serviceAccountName: toughcrowd
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: evaluation
+          image: toughcrowd
+          args: [evaluation]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: secrets } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 112Mi }, limits: { memory: 320Mi } }
+---
+# Wakes open browsers and deletes single-run keys.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: projector }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: toughcrowd, part: projector } }
+  template:
+    metadata: { labels: { app: toughcrowd, part: projector } }
+    spec:
+      serviceAccountName: toughcrowd
+      terminationGracePeriodSeconds: 30
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: projector
+          image: toughcrowd
+          args: [projector]
+          envFrom: [{ configMapRef: { name: settings } }, { secretRef: { name: secrets } }]
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          resources: { requests: { cpu: 50m, memory: 112Mi }, limits: { memory: 320Mi } }

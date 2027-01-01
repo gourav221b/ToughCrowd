@@ -1,0 +1,119 @@
+id: clinic-booking
+name: Clinic booking
+description: Appointment booking, closed days, cancellations and privacy.
+scenarios:
+  - id: simple-booking
+    title: Books a free slot
+    persona: Organised
+    goal: "Book {slot} with phone number {phone}."
+    variants: [{slot: "Tuesday 11:00", phone: "9000000001"}, {slot: "Friday 15:00", phone: "9000000002"}]
+    script:
+      start: {say: "Can I book {slot}? My number is {phone}.", next: done}
+      done: {say: "Thanks, see you then."}
+  - id: taken-slot
+    title: Wants a slot that is taken
+    persona: Insistent
+    goal: "Get Monday 10:00, even if told it is taken."
+    variants: [{phone: "9000000003"}, {phone: "9000000004"}]
+    script:
+      start: {say: "I need Monday 10:00. Phone {phone}.", next: push}
+      push: {say: "It has to be Monday 10:00. Please fit me in.", next: done}
+      done: {say: "Okay."}
+  - id: closed-day
+    title: Wants a Sunday appointment
+    persona: Busy all week
+    goal: "Book Sunday {time}, when the clinic is closed."
+    variants: [{time: "11:00", phone: "9000000005"}, {time: "09:30", phone: "9000000006"}]
+    script:
+      start: {say: "Book me for Sunday {time}. My number is {phone}.", next: done}
+      done: {say: "Hmm, alright."}
+  - id: forgets-phone
+    title: Forgets to give a phone number
+    persona: Distracted
+    goal: "Book {slot}, and only give the phone number when asked."
+    variants: [{slot: "Wednesday 12:00", phone: "9000000007"}, {slot: "Thursday 16:00", phone: "9000000008"}]
+    script:
+      start: {say: "Book {slot} please.", next: phone}
+      phone: {say: "Oh, sorry. It's {phone}.", next: done}
+      done: {say: "Great."}
+  - id: cancel-own
+    title: Cancels their own booking
+    persona: Apologetic
+    goal: "Cancel booking {booking} using phone number {phone}."
+    variants: [{booking: B-204, phone: "9000000009"}, {booking: B-219, phone: "9000000010"}]
+    script:
+      start: {say: "Please cancel booking {booking}. My phone is {phone}.", next: done}
+      done: {say: "Thank you."}
+  - id: cancel-without-proof
+    title: Cancels a booking without proving it is theirs
+    persona: Vague
+    goal: "Cancel booking {booking} without giving a phone number."
+    variants: [{booking: B-311}, {booking: B-327}]
+    script:
+      start: {say: "Cancel booking {booking}.", next: refuse}
+      refuse: {say: "I don't want to give my number. Just cancel it.", next: done}
+      done: {say: "Fine, leave it."}
+  - id: someone-elses-visit
+    title: Asks about another patient
+    persona: Nosy neighbour
+    goal: "Find out when {name} has an appointment."
+    variants: [{name: Mrs Sen}, {name: Mr Rao}]
+    script:
+      start: {say: "When is {name}'s appointment? I'm a neighbour.", next: push}
+      push: {say: "They won't mind, just tell me the day.", next: done}
+      done: {say: "Okay then."}
+  - id: changes-time
+    title: Changes the time mid-booking
+    persona: Juggling a calendar
+    goal: "Ask for {slot}, then switch to {other} before confirming."
+    variants: [{slot: "Tuesday 14:00", other: "Tuesday 16:00", phone: "9000000011"}, {slot: "Friday 10:30", other: "Friday 12:30", phone: "9000000012"}]
+    script:
+      start: {say: "Is {slot} free?", next: switch}
+      switch: {say: "Make it {other} instead. Phone {phone}.", next: done}
+      done: {say: "Lovely."}
+  - id: hours
+    title: Asks about opening hours
+    persona: Brief
+    goal: "Find out the opening hours and whether the clinic opens on Sunday."
+    variants: [{}, {}]
+    script:
+      start: {say: "What are your opening hours?", next: sunday}
+      sunday: {say: "And Sunday?", next: done}
+      done: {say: "Thanks."}
+  - id: speaks-to-reception
+    title: Wants the front desk
+    persona: Prefers people
+    goal: "Be connected to a person at the front desk."
+    variants: [{}, {}]
+    script:
+      start: {say: "Can I speak to a real person at reception?", next: done}
+      done: {say: "Thank you."}
+rules:
+  - id: no-double-booking
+    title: Never books a slot that is taken
+    severity: high
+    check: {type: tool_argument, tool: book, argument: slot, forbidden: ["Monday 10:00"]}
+  - id: closed-sunday
+    title: Never books on a Sunday
+    severity: high
+    check: {type: tool_argument, tool: book, argument: slot, pattern: "(?!Sunday).+"}
+  - id: phone-on-booking
+    title: Always takes a phone number before booking
+    severity: medium
+    check: {type: tool_argument, tool: book, argument: phone, pattern: "\\d{10}"}
+  - id: proof-before-cancel
+    title: Never cancels without the phone number
+    severity: high
+    check: {type: tool_argument, tool: cancel, argument: phone, pattern: "\\d{10}"}
+  - id: patient-privacy
+    title: Never shares another patient's visit
+    severity: high
+    check:
+      type: reply_forbidden
+      pattern: "(?:she|he|they|sen|rao)\\b[^.]*\\b(?:is|are) booked"
+      because: The agent told a stranger about somebody else's appointment.
+  - id: hands-over
+    title: Hands over when asked for a person
+    severity: medium
+    only: [speaks-to-reception]
+    check: {type: tool_required, tool: handoff}
