@@ -24,7 +24,7 @@ The copy uses Cloudflare's public test keys, which let everybody through. It all
 In the dashboard, open **Turnstile** and add a widget for your hostname.
 
 - Switch **pre-clearance** on, with the level "Managed".
-- Put the site key into [`wrangler.jsonc`](../../deploy/cloudflare/wrangler.jsonc), and check the hostname in `routes`.
+- Replace the site key in [`wrangler.jsonc`](../../deploy/cloudflare/wrangler.jsonc), and check the hostname in `routes`.
 
 Then store the two secrets. Nobody needs to see or copy the first one:
 
@@ -52,6 +52,14 @@ If your one free rate-limiting rule is already used for another site, add this h
 ```
 make cloudflare-deploy
 ```
+
+Or let Cloudflare deploy every push to `main`. Open the Worker, then **Settings** and **Build**, connect your repository and set:
+
+- **Build command:** `make cloudflare-build`
+- **Deploy command:** `cd deploy/cloudflare && uv run pywrangler deploy`
+- **Variables:** `SKIP_DEPENDENCY_INSTALL=1`, `NODE_VERSION=22` and `PNPM_VERSION=10.28.0`
+
+No Cloudflare token has to be stored on GitHub this way.
 
 Open the site in a private window and play one run. Then check from a terminal that the firewall works. This should be challenged, and should not appear in the Worker's request count:
 

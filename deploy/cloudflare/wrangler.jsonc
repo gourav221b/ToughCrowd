@@ -32,7 +32,7 @@
     "VISITOR_RUNS": "on",
     "SITE_RUNS_PER_DAY": "60",
     "VISITOR_RUNS_PER_DAY": "3",
-    "TURNSTILE_SITE_KEY": "REPLACE_WITH_YOUR_SITE_KEY"
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAHMw7Oj1tEu2qBec"
   },
   "observability": { "enabled": true, "logs": { "enabled": true, "head_sampling_rate": 0.2 } }
 }

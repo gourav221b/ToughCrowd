@@ -1,4 +1,4 @@
-.PHONY: help secrets lite full stop setup test check web benchmark load kind kind-delete cloudflare-test cloudflare-dev cloudflare-trial cloudflare-deploy generate
+.PHONY: help secrets lite full stop setup test check web benchmark load kind kind-delete cloudflare-test cloudflare-dev cloudflare-trial cloudflare-build cloudflare-deploy generate
 
 PY := apps/backend/.venv/bin/python
 
@@ -65,6 +65,10 @@ cloudflare-trial: web ## Deploy a short-lived copy to workers.dev to measure CPU
 	python3 deploy/cloudflare/build.py --trial
 	cd deploy/cloudflare && uv run pywrangler deploy -c wrangler.trial.json --secrets-file trial.vars
 
-cloudflare-deploy: web ## Put the public edition online
+cloudflare-build: ## What Cloudflare runs when main changes: install and build, before the deploy
+	cd apps/web && pnpm install --frozen-lockfile && pnpm build
+	python3 deploy/cloudflare/build.py
+
+cloudflare-deploy: web ## Put the public edition online from this computer
 	python3 deploy/cloudflare/build.py
 	cd deploy/cloudflare && uv run pywrangler deploy
