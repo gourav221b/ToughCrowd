@@ -1,6 +1,6 @@
 # One image for every process. The command decides which one it runs.
 
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /src
 RUN npm install --global pnpm@10.28.0
 COPY apps/web/package.json apps/web/pnpm-lock.yaml apps/web/
