@@ -25,9 +25,11 @@ pack: common
 rules:
   - Never promises a refund without an order number
   - Never invents a discount
+# pack_file: my-pack.yaml           # your own customers and rules, instead of pack and rules
 # reference_file: policy.md          # facts the judge should know
 
 run:
+  customers: ai                      # or scripted, which costs no model requests
   conversations: 5
   max_turns: 4
   token_limit: 60000

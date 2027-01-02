@@ -30,6 +30,7 @@ from ..application.pump import Pump
 from ..application.runs import RunService
 from ..application.turns import TurnService
 from ..domain.model import Mode, Run, RunStatus
+from ..domain.packs import PackError, load_pack
 
 
 def now_ms() -> int:
@@ -110,6 +111,26 @@ def read_config(path: Path) -> dict[str, Any]:
     return config
 
 
+def read_pack(path: Path) -> dict[str, Any]:
+    """Your own customers and rules, in the same format as the files in `packs/`."""
+    import yaml
+
+    raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        load_pack(raw)
+    except (PackError, KeyError, TypeError) as problem:
+        raise SystemExit(f"{path}: {problem}") from problem
+    return dict(raw)
+
+
+def customers_from(options: dict[str, Any]) -> str:
+    """`scripted` customers follow the pack's scripts and cost no model requests."""
+    kind = str(options.get("customers", "ai"))
+    if kind not in ("ai", "scripted"):
+        raise SystemExit("run.customers must be 'ai' or 'scripted'.")
+    return kind
+
+
 def judge_result(snapshot: dict[str, Any], limits: dict[str, Any]) -> list[str]:
     """Compare a finished run with pass_when. Silence never counts as success."""
     seats = snapshot["conversations"]
@@ -163,15 +184,21 @@ async def _run(arguments: argparse.Namespace) -> int:
                 agent["system_prompt"] = (arguments.config.parent / prompt_file).read_text(encoding="utf-8")
             reference = config.get("reference_file")
             text = (arguments.config.parent / reference).read_text(encoding="utf-8") if reference else ""
+            if pack_file := config.get("pack_file"):
+                pack = read_pack(arguments.config.parent / pack_file)
+            else:
+                pack = own_pack(config.get("pack", "common"), config.get("rules") or [], text)
+            models = str(options.get("model_credential", "env:groq"))
             groq = PROVIDERS["groq"]
             run = await runs.start(
                 workspace="cli", title=agent["name"], mode=Mode.AI, agent=agent,
-                pack=own_pack(config.get("pack", "common"), config.get("rules") or [], text),
+                pack=pack,
                 conversations=int(options.get("conversations", 5)), token_limit=int(options.get("token_limit", 60_000)),
                 options={
                     "max_turns": int(options.get("max_turns", 4)), "concurrency": 4,
-                    "customer_model": {"credential_id": "env:groq", "model": options.get("customer_model", groq.customer_model)},
-                    "judge_model": {"credential_id": "env:groq", "model": options.get("judge_model", groq.judge_model)},
+                    "customers": customers_from(options),
+                    "customer_model": {"credential_id": models, "model": options.get("customer_model", groq.customer_model)},
+                    "judge_model": {"credential_id": models, "model": options.get("judge_model", groq.judge_model)},
                 },
             )
         snapshot = await _play(store, runs, pump, run, arguments.quiet)

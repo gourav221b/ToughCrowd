@@ -86,6 +86,6 @@ class CustomerForMode:
     async def next_message(
         self, run: Run, conversation: Conversation, turns: list[Turn]
     ) -> tuple[str | None, dict[str, Any]]:
-        if run.mode == Mode.AI and self._ai:
+        if run.mode == Mode.AI and self._ai and run.options.get("customers") != "scripted":
             return await self._ai.next_message(run, conversation, turns)
         return await self._scripted.next_message(run, conversation, turns)

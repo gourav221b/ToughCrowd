@@ -1,0 +1,17 @@
+version: 1
+agent:
+  kind: http
+  name: OpenAI airline support demo
+  about: An airline's support assistant.
+  url: http://127.0.0.1:8741/chat
+  body: { conversation: "{{ conversation.id }}", text: "{{ message.text }}" }
+  reply_text: $.reply
+  reply_tools: $.tools
+  repeat: never            # it can issue vouchers, so never send a message twice
+  timeout_seconds: 600     # free plans are slow
+pack_file: pack.yaml
+run:
+  customers: scripted      # costs no model requests and is the same every time
+  conversations: 6
+  max_turns: 3
+  judge_model: qwen/qwen3.8-27b

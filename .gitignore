@@ -22,3 +22,8 @@ deploy/cloudflare/wrangler.trial.json
 # Local leftovers
 _to_delete/
 Claude outputs/
+
+# Agents we test and their results
+real-agents/.agents/
+real-agents/results/
+real-agents/airline/.practice.yaml
